@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twitter U.S. Airline Sentiment | NLP Case Study</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--bg:#060f1c;--surface:#0c1b30;--surface-2:#122642;--border:rgba(56,189,248,.18);--text:#eff6ff;--muted:#93aecb;--accent:#38bdf8;--accent-2:#10b981;--amber:#f59e0b;--rose:#f43f5e;--radius:14px}
+    [data-theme="light"]{--bg:#f2f7fd;--surface:#fff;--surface-2:#e5f0fb;--border:rgba(3,105,161,.18);--text:#0f172a;--muted:#475569;--accent:#0369a1;--accent-2:#059669}
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 85% 0%,rgba(56,189,248,.12),transparent 42%),var(--bg);color:var(--text);line-height:1.6}
+    a{color:var(--accent);text-decoration:none}.container{max-width:1160px;margin:0 auto;padding:0 20px}
+    nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;max-width:1160px;margin:0 auto}
+    .nav-links{display:flex;gap:16px;font-size:.88rem}.nav-links a{color:var(--muted)}.nav-links a:hover{color:var(--accent)}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;font-size:.85rem;cursor:pointer}
+    .btn-primary{background:linear-gradient(135deg,#0284c7,#0ea5e9);border:none;color:#fff}
+    header.hero{padding:56px 0 30px}.pill{font-size:.77rem;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--accent);display:inline-block;margin:0 6px 8px 0}
+    h1{font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.1;margin-bottom:12px}h1 span{background:linear-gradient(90deg,var(--accent),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .subtitle{color:var(--muted);max-width:720px;margin-bottom:22px}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:26px}
+    .kpi .label{font-size:.76rem;color:var(--muted);text-transform:uppercase}.kpi .value{font-size:1.9rem;font-weight:800}.kpi .sub{font-size:.82rem;color:var(--accent-2)}
+    section{padding:36px 0}.section-head{margin-bottom:16px}.section-head h2{font-size:1.55rem;margin-bottom:4px}.section-head p{color:var(--muted)}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .chart-wrap{position:relative;height:290px}
+    table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--muted);font-size:.76rem;text-transform:uppercase;cursor:pointer}
+    textarea{width:100%;min-height:86px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:12px;font-family:inherit;font-size:.95rem}
+    .bar-bg{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:8px 0}.bar-fill{height:100%;transition:.35s}
+    .notice{font-size:.82rem;color:var(--amber);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);padding:10px 14px;border-radius:10px;margin-top:12px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+    input[type="range"]{accent-color:var(--accent);width:190px}
+    footer{border-top:1px solid var(--border);padding:26px 0 38px;color:var(--muted);font-size:.88rem;margin-top:24px}
+    @media(max-width:720px){.nav-links{display:none}}
+  </style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <strong>✈️ Airline Sentiment · NLP</strong>
+  <div class="nav-links"><a href="#benchmarks">Benchmarks</a><a href="#tester">Live Preview</a><a href="#impact">CX Impact</a></div>
+  <div style="display:flex;gap:8px;"><button class="btn" id="themeBtn">☀/🌙</button><a class="btn btn-primary" href="https://github.com/Ayushkumr1/Twitter-US-Airline-Sentiment" target="_blank" rel="noopener">GitHub Repo ↗</a></div>
+</div></nav>
+
+<main class="container">
+  <header class="hero">
+    <div><span class="pill">NLP &amp; Sentiment</span><span class="pill">NLTK + TF-IDF</span><span class="pill">Random Forest · XGBoost</span></div>
+    <h1>U.S. Airline <span>Tweet Sentiment</span> Classifier</h1>
+    <p class="subtitle">End-to-end NLP pipeline classifying customer tweets into positive vs. negative sentiment using NLTK preprocessing, TF-IDF vectorization, and four tree-based classifiers evaluated across accuracy, precision, recall, and F1.</p>
+    <div class="kpi-grid">
+      <div class="card kpi"><div class="label">Best Accuracy</div><div class="value">88.15%</div><div class="sub">Random Forest (sklearn)</div></div>
+      <div class="card kpi"><div class="label">Best F1-Score</div><div class="value">64.89%</div><div class="sub">Random Forest (+6.1 pp vs DT)</div></div>
+      <div class="card kpi"><div class="label">Best Precision</div><div class="value">80.47%</div><div class="sub">XGBoost (DT-style params)</div></div>
+      <div class="card kpi"><div class="label">Best Recall</div><div class="value">61.46%</div><div class="sub">Decision Tree (sklearn)</div></div>
+    </div>
+  </header>
+
+  <section id="benchmarks">
+    <div class="section-head"><h2>4-Model Benchmark Explorer</h2><p>Switch between grouped bars and radar view, or click column headers to sort by any metric.</p></div>
+    <div class="controls">
+      <button class="btn btn-primary" id="viewBar">Grouped Bar</button>
+      <button class="btn" id="viewRadar">Radar Profile</button>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="chart-wrap"><canvas id="benchChart"></canvas></div></div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead><tr><th data-k="name">Model</th><th data-k="acc">Acc ↕</th><th data-k="f1">F1 ↕</th><th data-k="prec">Prec ↕</th><th data-k="rec">Rec ↕</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <p style="font-size:.86rem;color:var(--muted);margin-top:12px;"><strong style="color:var(--text);">Insight:</strong> XGBoost maximizes precision (<code>80.47%</code> — fewest false alarms on positive praise), while Random Forest gives the strongest overall F1 balance (<code>64.89%</code>). Class imbalance toward negative complaints keeps recall lower than accuracy.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tester">
+    <div class="section-head"><h2>Interactive Tweet Sentiment Preview</h2><p>Type a tweet or click a preset below to inspect the cleaning/tokenization steps and a lightweight client-side polarity estimate.</p></div>
+    <div class="card">
+      <div class="controls">
+        <button class="btn preset" data-t="I loved the service and the flight was on time!">Positive Sample</button>
+        <button class="btn preset" data-t="Flight delayed 4 hours, lost my luggage and zero help at the gate!">Negative Sample</button>
+        <button class="btn preset" data-t="Comfortable seat and friendly crew, quick smooth boarding.">Crew Praise</button>
+      </div>
+      <textarea id="tweetIn">I loved the service and the flight was on time!</textarea>
+      <div style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;"><span>Predicted Sentiment: <span id="sentLabel" style="color:var(--accent-2);">Positive</span></span><span id="sentPct">84%</span></div>
+        <div class="bar-bg"><div id="sentBar" class="bar-fill" style="width:84%;background:var(--accent-2);"></div></div>
+        <div style="font-size:.84rem;color:var(--muted);">Cleaned tokens (stopwords removed): <code id="tokensOut"></code></div>
+      </div>
+      <div class="notice"><strong>Client-Side Illustration:</strong> Uses a transparent keyword-weighted polarity heuristic to demonstrate the NLTK → tokenization → classification flow from <code>Twitter (RF,DT).ipynb</code> (trained TF-IDF/RF pickle weights are not stored in the repo).</div>
+    </div>
+  </section>
+
+  <section id="impact">
+    <div class="section-head"><h2>Real-World CX &amp; Market Impact</h2><p>Airlines receive thousands of tweets per day; automated triage lets support teams respond to stranded passengers in minutes instead of hours.</p></div>
+    <div class="grid-3">
+      <div class="card"><h3>Live Escalation Queues</h3><p style="color:var(--muted);margin-top:6px;">Routes missed-connection, baggage, and safety complaints directly to priority agents before viral churn occurs.</p></div>
+      <div class="card"><h3>Route &amp; Hub Monitoring</h3><p style="color:var(--muted);margin-top:6px;">Aggregates negative sentiment spikes by airport/flight number to detect cascading operational delays faster than surveys.</p></div>
+      <div class="card"><h3>Brand Benchmarking</h3><p style="color:var(--muted);margin-top:6px;">Compares share-of-voice sentiment across competing carriers after pricing or service policy changes.</p></div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h3 style="margin-bottom:10px;">Support Triage Cost Simulator</h3>
+      <div class="controls">
+        <label style="font-size:.85rem;color:var(--muted);">Daily Tweets: <strong id="twVal">10,000</strong><br><input type="range" id="twSlider" min="1000" max="50000" step="1000" value="10000" /></label>
+        <label style="font-size:.85rem;color:var(--muted);">Manual Read (sec/tweet): <strong id="rdVal">12s</strong><br><input type="range" id="rdSlider" min="4" max="30" value="12" /></label>
+        <div style="margin-left:auto;text-align:right;"><div style="font-size:.76rem;color:var(--muted);text-transform:uppercase;">Agent Hours Saved / Month (88.15% RF triage)</div><div id="cxSaved" style="font-size:1.7rem;font-weight:800;color:var(--accent-2);">881.5 hrs/mo</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+  <span>Built by <a href="https://github.com/Ayushkumr1" target="_blank" rel="noopener">Ayush Kumar</a></span>
+  <span><a href="https://github.com/Ayushkumr1/Twitter-US-Airline-Sentiment" target="_blank" rel="noopener">Source Repo</a> · <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Portfolio</a></span>
+</div></footer>
+
+<script>
+const root=document.documentElement;
+const models=[
+  {name:'Random Forest (sklearn)',acc:88.15,f1:64.89,prec:76.89,rec:56.13},
+  {name:'XGBoost (DT-style)',acc:86.76,f1:55.58,prec:80.47,rec:42.45},
+  {name:'XGBoost (gpu_hist)',acc:84.86,f1:45.98,prec:75.61,rec:33.04},
+  {name:'Decision Tree (sklearn)',acc:83.19,f1:58.79,prec:56.35,rec:61.46}
+];
+let sortK='acc', sortDir=-1, chartType='bar', chart;
+function renderTable(){
+  const sorted=[...models].sort((a,b)=>(a[sortK]>b[sortK]?1:-1)*sortDir);
+  document.getElementById('tbody').innerHTML=sorted.map(m=>`<tr><td><strong>${m.name}</strong></td><td>${m.acc.toFixed(2)}%</td><td>${m.f1.toFixed(2)}%</td><td>${m.prec.toFixed(2)}%</td><td>${m.rec.toFixed(2)}%</td></tr>`).join('');
+}
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{if(sortK===th.dataset.k)sortDir*=-1;else{sortK=th.dataset.k;sortDir=-1;}renderTable();});
+function renderChart(){
+  if(chart)chart.destroy();
+  const c=getComputedStyle(root).getPropertyValue('--muted').trim(), g=getComputedStyle(root).getPropertyValue('--border').trim();
+  const opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:c}}}};
+  if(chartType==='bar'){
+    opts.scales={x:{ticks:{color:c},grid:{display:false}},y:{min:20,max:100,ticks:{color:c},grid:{color:g}}};
+  }else{
+    opts.scales={r:{min:20,max:100,ticks:{color:c,backdropColor:'transparent'},grid:{color:g},pointLabels:{color:c}}};
+  }
+  chart=new Chart(document.getElementById('benchChart'),{type:chartType,data:{
+    labels:models.map(m=>m.name.replace(' (sklearn)','')),
+    datasets:[
+      {label:'Accuracy',data:models.map(m=>m.acc),backgroundColor:'rgba(56,189,248,.65)',borderColor:'#38bdf8'},
+      {label:'F1-Score',data:models.map(m=>m.f1),backgroundColor:'rgba(16,185,129,.55)',borderColor:'#10b981'},
+      {label:'Precision',data:models.map(m=>m.prec),backgroundColor:'rgba(245,158,11,.5)',borderColor:'#f59e0b'},
+      {label:'Recall',data:models.map(m=>m.rec),backgroundColor:'rgba(244,63,94,.5)',borderColor:'#f43f5e'}
+    ]
+  },options:opts});
+}
+document.getElementById('viewBar').onclick=()=>{chartType='bar';document.getElementById('viewBar').classList.add('btn-primary');document.getElementById('viewRadar').classList.remove('btn-primary');renderChart();};
+document.getElementById('viewRadar').onclick=()=>{chartType='radar';document.getElementById('viewRadar').classList.add('btn-primary');document.getElementById('viewBar').classList.remove('btn-primary');renderChart();};
+document.getElementById('themeBtn').onclick=()=>{root.setAttribute('data-theme',root.getAttribute('data-theme')==='dark'?'light':'dark');renderChart();};
+
+const stops=new Set(['i','the','and','was','on','a','at','my','to','is','of','in','for','it','this','that','with']);
+const posW={loved:3,love:3,great:2,awesome:3,amazing:3,smooth:2,friendly:2,time:1.5,comfortable:2,good:1.5,best:2.5,thanks:1.5,thank:1.5,quick:1.5,helpful:2};
+const negW={delayed:3,delay:2.5,lost:3,cancelled:3,canceled:3,worst:3,bad:2,rude:2.5,terrible:3,hours:1.5,zero:2,broken:2,stuck:2.5,never:1.5,luggage:1,angry:2,late:2};
+function scoreTweet(){
+  const raw=document.getElementById('tweetIn').value;
+  const toks=raw.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(w=>w&&!stops.has(w));
+  document.getElementById('tokensOut').textContent=toks.join(', ')||'(none)';
+  let s=0; toks.forEach(w=>{if(posW[w])s+=posW[w];if(negW[w])s-=negW[w];});
+  const prob=1/(1+Math.exp(-s*0.55));
+  const isPos=prob>=0.5, pct=Math.round((isPos?prob:1-prob)*100);
+  const lbl=document.getElementById('sentLabel'), bar=document.getElementById('sentBar');
+  lbl.textContent=isPos?'Positive':'Negative'; lbl.style.color=isPos?'var(--accent-2)':'var(--rose)';
+  document.getElementById('sentPct').textContent=pct+'%';
+  bar.style.width=pct+'%'; bar.style.background=isPos?'var(--accent-2)':'var(--rose)';
+}
+document.getElementById('tweetIn').addEventListener('input',scoreTweet);
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{document.getElementById('tweetIn').value=b.dataset.t;scoreTweet();});
+
+function updateCx(){
+  const tw=+document.getElementById('twSlider').value, rd=+document.getElementById('rdSlider').value;
+  document.getElementById('twVal').textContent=tw.toLocaleString();
+  document.getElementById('rdVal').textContent=rd+'s';
+  document.getElementById('cxSaved').textContent=((tw*30*rd*0.8815)/3600).toFixed(1)+' hrs/mo';
+}
+document.getElementById('twSlider').oninput=updateCx;
+document.getElementById('rdSlider').oninput=updateCx;
+
+renderTable(); renderChart(); scoreTweet(); updateCx();
+</script>
+</body>
+</html>
