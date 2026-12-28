@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Best%20Accuracy-88.15%25-238636?style=flat-square" alt="88.15% Accuracy" />
   <img src="https://img.shields.io/badge/Best%20Precision-80.47%25-0284C7?style=flat-square" alt="80.47% Precision" />
   <img src="https://img.shields.io/badge/Domain-NLP%20%2F%20Sentiment-0369A1?style=flat-square" alt="NLP" />
+  <a href="https://ayushkumr1.github.io/Twitter-US-Airline-Sentiment/"><img src="https://img.shields.io/badge/Live%20Interactive%20Demo-GitHub%20Pages-238636?style=flat-square&logo=githubpages&logoColor=white" alt="Live Interactive Demo" /></a>
 </p>
 
 </div>
