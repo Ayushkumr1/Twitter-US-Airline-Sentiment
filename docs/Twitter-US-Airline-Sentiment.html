@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twitter U.S. Airline Sentiment — Dispatch Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --white: #ffffff;
+      --ink: #111827;
+      --slate: #4b5563;
+      --rule: #d1d5db;
+      --cobalt: #1d4ed8;
+      --green: #15803d;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Source Sans 3", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.58; font-size: 16px; }
+    h1, h2, h3, .brand { font-family: "Space Grotesk", system-ui, sans-serif; }
+    a { color: var(--cobalt); text-decoration: none; border-bottom: 1px solid rgba(29,78,216,.3); }
+    :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    header { background: var(--white); border-bottom: 1px solid var(--rule); padding: 16px 0; }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; color: var(--ink); border: 0; }
+    nav { display: flex; gap: 20px; font-size: 0.94rem; }
+    nav a { color: var(--slate); border: 0; }
+    nav a:hover { color: var(--ink); }
+
+    .opening { padding: 42px 0 28px; }
+    h1 { font-size: clamp(2rem, 3.8vw, 2.75rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 12px; }
+    .lead { max-width: 66ch; color: var(--slate); font-size: 1.03rem; }
+
+    /* Directory beside record */
+    .directory {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      background: var(--white);
+      border: 1px solid var(--rule);
+      margin-bottom: 48px;
+    }
+    .model-list { border-right: 1px solid var(--rule); }
+    .model-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      width: 100%;
+      padding: 18px 20px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .model-btn:last-child { border-bottom: 0; }
+    .model-btn strong { font-size: 0.98rem; color: var(--ink); display: block; }
+    .model-btn span.sub { font-size: 0.84rem; color: var(--slate); }
+    .model-btn .score { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .model-btn.active { background: #eff6ff; box-shadow: inset 3px 0 0 var(--cobalt); }
+    .record { padding: 26px 28px; }
+    .record-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .record-top h2 { font-size: 1.45rem; }
+    .metric-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0; margin-bottom: 22px; }
+    .metric-strip div span { display: block; font-size: 0.82rem; color: var(--slate); }
+    .metric-strip div strong { font-family: "Space Grotesk", sans-serif; font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+    .chart-box { height: 250px; }
+    .toggle-bar { display: flex; gap: 8px; }
+    button.pill-btn {
+      font-family: inherit; font-size: 0.86rem; font-weight: 500;
+      padding: 6px 12px; background: var(--white); border: 1px solid var(--rule); cursor: pointer;
+    }
+    button.pill-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    section.band { padding: 40px 0; border-top: 1px solid var(--rule); }
+    section.band h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    section.band p.intro { color: var(--slate); max-width: 66ch; margin-bottom: 22px; }
+
+    /* Tweet tester split */
+    .tester-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; background: var(--white); border: 1px solid var(--rule); padding: 24px; }
+    textarea {
+      width: 100%; min-height: 104px; padding: 12px; font-family: inherit; font-size: 0.98rem;
+      border: 1px solid var(--rule); background: var(--bg); color: var(--ink); resize: vertical;
+    }
+    .sample-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .meter { height: 10px; background: #e5e7eb; margin: 10px 0 14px; }
+    .meter-fill { height: 100%; transition: width .25s ease; }
+    .note { margin-top: 14px; font-size: 0.86rem; color: var(--slate); border-left: 3px solid var(--cobalt); padding: 8px 12px; background: #eff6ff; }
+
+    .impact-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 26px; }
+    .impact-row h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .impact-row p { font-size: 0.93rem; color: var(--slate); }
+    .calc {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; align-items: end;
+      background: var(--white); border: 1px solid var(--rule); padding: 20px 24px;
+    }
+    .calc label { display: block; font-size: 0.88rem; color: var(--slate); }
+    .calc input[type="range"] { width: 100%; accent-color: var(--cobalt); margin-top: 6px; }
+    .calc-num { font-family: "Space Grotesk", sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--cobalt); font-variant-numeric: tabular-nums; }
+
+    footer { border-top: 1px solid var(--rule); background: var(--white); padding: 26px 0 36px; font-size: 0.9rem; color: var(--slate); }
+    .foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+
+    @media (max-width: 860px) {
+      .directory, .tester-grid, .impact-row, .calc { grid-template-columns: 1fr; }
+      .model-list { border-right: 0; border-bottom: 1px solid var(--rule); }
+      .metric-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <a class="brand" href="#top">Airline Sentiment</a>
+      <nav aria-label="Primary">
+        <a href="#models">Models</a>
+        <a href="#tester">Text preview</a>
+        <a href="#operations">Operations</a>
+        <a href="https://github.com/Ayushkumr1/Twitter-US-Airline-Sentiment" target="_blank" rel="noopener">Source repository</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <div class="opening">
+      <h1>Airline tweet sentiment classifier</h1>
+      <p class="lead">Compares four tree-based classifiers on TF-IDF features from Tweets.csv to separate positive praise from negative passenger complaints without relying on neutral rows.</p>
+    </div>
+
+    <div class="directory" id="models">
+      <div class="model-list" id="modelList" role="tablist" aria-label="Trained classifiers"></div>
+      <div class="record">
+        <div class="record-top">
+          <h2 id="recName">Random Forest (sklearn)</h2>
+          <div class="toggle-bar">
+            <button type="button" class="pill-btn active" id="viewBar">Bars</button>
+            <button type="button" class="pill-btn" id="viewRadar">Radar</button>
+          </div>
+        </div>
+        <div class="metric-strip">
+          <div><span>Accuracy</span><strong id="mAcc">88.15%</strong></div>
+          <div><span>F1-score</span><strong id="mF1">64.89%</strong></div>
+          <div><span>Precision</span><strong id="mPrec">76.89%</strong></div>
+          <div><span>Recall</span><strong id="mRec">56.13%</strong></div>
+        </div>
+        <div class="chart-box"><canvas id="benchChart"></canvas></div>
+        <p id="recNote" style="font-size:0.9rem;color:var(--slate);margin-top:14px;"></p>
+      </div>
+    </div>
+
+    <section class="band" id="tester">
+      <h2>Live text cleaning preview</h2>
+      <p class="intro">Enter a passenger message or pick an example to see lowercasing, punctuation stripping, stopword removal, and an illustrative polarity score.</p>
+      <div class="tester-grid">
+        <div>
+          <div class="sample-row">
+            <button type="button" class="pill-btn preset" data-t="I loved the service and the flight was on time!">On-time praise</button>
+            <button type="button" class="pill-btn preset" data-t="Flight delayed 4 hours, lost my luggage and zero help at the gate!">Delayed baggage</button>
+            <button type="button" class="pill-btn preset" data-t="Comfortable seat and friendly crew, smooth boarding.">Friendly crew</button>
+          </div>
+          <label for="tweetIn" style="display:block;font-size:0.86rem;color:var(--slate);margin-bottom:6px;">Sample tweet</label>
+          <textarea id="tweetIn">I loved the service and the flight was on time!</textarea>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-weight:600;font-size:1.05rem;">
+            <span id="sentLabel" style="color:var(--green);">Positive</span>
+            <span id="sentPct" style="font-variant-numeric:tabular-nums;">84%</span>
+          </div>
+          <div class="meter"><div class="meter-fill" id="sentBar" style="width:84%;background:var(--green);"></div></div>
+          <div style="font-size:0.88rem;color:var(--slate);">Tokens after NLTK stopword removal:</div>
+          <p id="tokensOut" style="font-family:monospace;font-size:0.88rem;margin-top:6px;word-break:break-word;"></p>
+          <div class="note">Client-side keyword heuristic illustrating the preprocessing flow from Twitter (RF,DT).ipynb. Trained TF-IDF and classifier weights are not bundled here.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="operations">
+      <h2>Operational use in airline support</h2>
+      <p class="intro">Triaging high-volume social feeds lets customer-experience teams answer stranded travelers before missed connections escalate publicly.</p>
+      <div class="impact-row">
+        <div><h3>Priority escalation</h3><p>Routes delay, cancellation, and baggage complaints ahead of general inquiries during irregular operations.</p></div>
+        <div><h3>Hub monitoring</h3><p>Groups negative spikes by airport or carrier mention to surface cascading gate delays faster than post-flight surveys.</p></div>
+        <div><h3>Policy benchmarking</h3><p>Tracks positive versus negative shifts after fare, seating, or boarding policy updates.</p></div>
+      </div>
+      <div class="calc">
+        <div>
+          <label for="twSlider">Daily tweets processed: <strong id="twVal">10,000</strong></label>
+          <input type="range" id="twSlider" min="1000" max="50000" step="1000" value="10000" />
+        </div>
+        <div>
+          <label for="rdSlider">Manual reading time per tweet: <strong id="rdVal">12 s</strong></label>
+          <input type="range" id="rdSlider" min="4" max="30" value="12" />
+        </div>
+        <div>
+          <div style="font-size:0.82rem;color:var(--slate);">Illustrative monthly hours saved</div>
+          <div class="calc-num" id="cxSaved">881.5 hrs</div>
+        </div>
+      </div>
+      <p style="font-size:0.84rem;color:var(--slate);margin-top:10px;">Estimate applies the 88.15% Random Forest accuracy rate across 30 days. Low-confidence and safety complaints remain in manual review.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>Ayush Kumar</span>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <a href="https://github.com/Ayushkumr1/Twitter-US-Airline-Sentiment" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://www.linkedin.com/in/ayushkumr" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const models = [
+      { name: 'Random Forest (sklearn)', sub: 'Best accuracy and F1', acc: 88.15, f1: 64.89, prec: 76.89, rec: 56.13, note: 'Strongest overall balance across metrics (88.15% accuracy, 64.89% F1) on the imbalanced binary split.' },
+      { name: 'XGBoost (DT-style)', sub: 'Highest precision', acc: 86.76, f1: 55.58, prec: 80.47, rec: 42.45, note: 'Fewest false-positive praise predictions (80.47% precision), useful when conservative classification is preferred.' },
+      { name: 'XGBoost (gpu_hist)', sub: 'GPU histogram mode', acc: 84.86, f1: 45.98, prec: 75.61, rec: 33.04, note: 'Fast GPU training variant; lower recall indicates tuning class weights or thresholds is required.' },
+      { name: 'Decision Tree (sklearn)', sub: 'Highest recall', acc: 83.19, f1: 58.79, prec: 56.35, rec: 61.46, note: 'Simple interpretable baseline catching the highest share of positive tweets (61.46% recall) at lower precision.' }
+    ];
+    let selected = 0, chartType = 'bar', chart;
+    document.getElementById('modelList').innerHTML = models.map((m, i) => `
+      <button type="button" class="model-btn" role="tab" data-i="${i}">
+        <div><strong>${m.name}</strong><span class="sub">${m.sub}</span></div>
+        <span class="score">${m.acc.toFixed(1)}%</span>
+      </button>
+    `).join('');
+
+    function renderRecord(i) {
+      selected = i;
+      const m = models[i];
+      document.querySelectorAll('.model-btn').forEach((b, idx) => b.classList.toggle('active', idx === i));
+      document.getElementById('recName').textContent = m.name;
+      document.getElementById('mAcc').textContent = m.acc.toFixed(2) + '%';
+      document.getElementById('mF1').textContent = m.f1.toFixed(2) + '%';
+      document.getElementById('mPrec').textContent = m.prec.toFixed(2) + '%';
+      document.getElementById('mRec').textContent = m.rec.toFixed(2) + '%';
+      document.getElementById('recNote').textContent = m.note;
+      renderChart();
+    }
+    function renderChart() {
+      if (chart) chart.destroy();
+      const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#4b5563' } } } };
+      opts.scales = chartType === 'bar'
+        ? { x: { ticks: { color: '#4b5563' }, grid: { display: false } }, y: { min: 20, max: 100, ticks: { color: '#4b5563' }, grid: { color: '#e5e7eb' } } }
+        : { r: { min: 20, max: 100, ticks: { color: '#4b5563', backdropColor: 'transparent' }, grid: { color: '#d1d5db' }, pointLabels: { color: '#374151' } } };
+      chart = new Chart(document.getElementById('benchChart'), {
+        type: chartType,
+        data: {
+          labels: ['Random Forest', 'XGBoost DT', 'XGBoost GPU', 'Decision Tree'],
+          datasets: [
+            { label: 'Accuracy', data: models.map(m => m.acc), backgroundColor: '#1d4ed8', borderColor: '#1d4ed8' },
+            { label: 'F1-score', data: models.map(m => m.f1), backgroundColor: '#15803d', borderColor: '#15803d' },
+            { label: 'Precision', data: models.map(m => m.prec), backgroundColor: '#6b7280', borderColor: '#6b7280' },
+            { label: 'Recall', data: models.map(m => m.rec), backgroundColor: '#b91c1c', borderColor: '#b91c1c' }
+          ]
+        },
+        options: opts
+      });
+    }
+    document.querySelectorAll('.model-btn').forEach(b => b.addEventListener('click', () => renderRecord(Number(b.dataset.i))));
+    document.getElementById('viewBar').addEventListener('click', () => { chartType = 'bar'; document.getElementById('viewBar').classList.add('active'); document.getElementById('viewRadar').classList.remove('active'); renderChart(); });
+    document.getElementById('viewRadar').addEventListener('click', () => { chartType = 'radar'; document.getElementById('viewRadar').classList.add('active'); document.getElementById('viewBar').classList.remove('active'); renderChart(); });
+    renderRecord(0);
+
+    const stops = new Set(['i','the','and','was','on','a','at','my','to','is','of','in','for','it','this','that','with']);
+    const posW = { loved:3, love:3, great:2, awesome:3, amazing:3, smooth:2, friendly:2, time:1.5, comfortable:2, good:1.5, best:2.5, thanks:1.5, thank:1.5, quick:1.5, helpful:2 };
+    const negW = { delayed:3, delay:2.5, lost:3, cancelled:3, canceled:3, worst:3, bad:2, rude:2.5, terrible:3, hours:1.5, zero:2, broken:2, stuck:2.5, never:1.5, luggage:1, angry:2, late:2 };
+    function scoreTweet() {
+      const raw = document.getElementById('tweetIn').value;
+      const toks = raw.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(w => w && !stops.has(w));
+      document.getElementById('tokensOut').textContent = toks.join(', ') || '(no tokens)';
+      let s = 0; toks.forEach(w => { if (posW[w]) s += posW[w]; if (negW[w]) s -= negW[w]; });
+      const prob = 1 / (1 + Math.exp(-s * 0.55));
+      const isPos = prob >= 0.5, pct = Math.round((isPos ? prob : 1 - prob) * 100);
+      const lbl = document.getElementById('sentLabel'), bar = document.getElementById('sentBar');
+      lbl.textContent = isPos ? 'Positive' : 'Negative';
+      lbl.style.color = isPos ? 'var(--green)' : 'var(--red)';
+      document.getElementById('sentPct').textContent = pct + '%';
+      bar.style.width = pct + '%';
+      bar.style.background = isPos ? 'var(--green)' : 'var(--red)';
+    }
+    document.getElementById('tweetIn').addEventListener('input', scoreTweet);
+    document.querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => { document.getElementById('tweetIn').value = b.dataset.t; scoreTweet(); }));
+    scoreTweet();
+
+    function updateCx() {
+      const tw = Number(document.getElementById('twSlider').value);
+      const rd = Number(document.getElementById('rdSlider').value);
+      document.getElementById('twVal').textContent = tw.toLocaleString();
+      document.getElementById('rdVal').textContent = rd + ' s';
+      document.getElementById('cxSaved').textContent = ((tw * 30 * rd * 0.8815) / 3600).toFixed(1) + ' hrs';
+    }
+    document.getElementById('twSlider').addEventListener('input', updateCx);
+    document.getElementById('rdSlider').addEventListener('input', updateCx);
+    updateCx();
+  </script>
+</body>
+</html>
