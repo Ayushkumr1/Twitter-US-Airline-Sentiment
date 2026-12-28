@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:0369A1,100:38BDF8&height=170&section=header&text=Airline%20Sentiment%20NLP&fontSize=38&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=U.S.%20Airline%20Tweet%20Classification%20with%20TF-IDF%20%26%20Tree%20Models&descAlignY=62&descSize=16" width="100%" alt="Airline Sentiment NLP Banner" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:0369A1,100:38BDF8&height=170&section=header&text=Airline%20Sentiment%20NLP&fontSize=38&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=U.S.%20Airline%20Tweet%20Classification%20with%20TF-IDF%20and%20Tree%20Models&descAlignY=62&descSize=16" width="100%" alt="Airline Sentiment NLP Banner" />
 
 <a href="https://github.com/Ayushkumr1/Twitter-US-Airline-Sentiment">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=640&lines=88.15%25+Accuracy+with+Random+Forest+%2B+TF-IDF;80.47%25+Precision+with+XGBoost+Classifier;End-to-End+NLTK+Preprocessing+%26+PR-Curve+Analysis" alt="Typing SVG" />
